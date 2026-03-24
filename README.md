@@ -1,229 +1,188 @@
-# Speculumology: An Axiomatic Framework for Representation Mismatch and Non-Equilibrium Stability
+# Speculumology — Python Package
 
-**Brighton A. Wallace** — Independent Researcher, Schertz, Texas  
-**Version 54** — March 24, 2026
+**Version 0.56.0** · [Wallace 2026 v56 paper](https://github.com/brighton-xor/speculumology)
 
----
-
-## Overview
-
-This repository contains the complete source (`.tex`) and compiled (`.pdf`) files for
-the Speculumology research programme — a formal axiomatic treatment of systems that
-maintain viability far from thermodynamic equilibrium through imperfect internal
-representations.
-
-The central object is a **frame** `F : W → R`, mapping world states to representations.
-A divergence `D` and set of admissible reparametrisations `Ψ` induce a **mismatch cost**
-`Z(F, G) = inf_{ψ ∈ Ψ} D(G ∘ ψ, F)`. Total stabilisation work is decomposed into
-internal, external, coordination, and environmental components. The theory develops
-convergence guarantees for frame dynamics under an explicit curvature ratio `ε₀`, a
-gravitational realisation fixing the diffusion coefficient from first principles, and
-a complete tower theory for hierarchical and multi-agent systems.
+PyTorch proxy hooks for the Speculumology framework: computable diagnostics for
+representation mismatch, non-equilibrium stability, and self-alignment in trained models.
 
 ---
 
-## Repository Contents
+## What's new in v56
 
-| File | Description | Pages |
-|------|-------------|-------|
-| `speculumology_v54_submit.pdf` / `.tex` | **Main paper (Part 1)** — core axioms, theorems, experiments | 38 pp |
-| `speculumology_part2_v2.pdf` / `.tex` | **Part 2** — tightenings, thermodynamics, towers, diagnostics | 30 pp |
-| `speculumology_proofs_v53.pdf` / `.tex` | **Companion proof document** — all complete proofs + additions | 39 pp |
-| `speculumology_reference_v2.pdf` / `.tex` | **Reference sheet** — compact glossary, theorems, proxy hooks | 5 pp |
+Four new functions corresponding to results proved since the original upload:
 
-> The companion is labelled `v53` in the filename for historical continuity; its content
-> is the v54 release (see the title page).
+| Function | Theorem | What it does |
+|---|---|---|
+| `barrier_safe` field in `add_sharpness_metrics` | Lem. 11.1 | Flags whether δ ≤ ε₀ (quasi-potential barrier intact) |
+| `pac_bayes_complexity` field in `compute_speculum_metrics` | Thm. 14.1 | KL(Q‖P) = ΔW_net/D (the PAC-Bayes complexity term) |
+| `pac_bayes_bound()` | Thm. 14.1 | Dynamical PAC-Bayes bound, strictly tighter than static in Regime B |
+| `compute_alpha_0()` | Thm. 12.3 | Explicit α₀ threshold for ε₀-Adam exponential convergence |
+| `check_exponential_family()` | Thm. 14.2 | Checks whether L ≈ 1 (Cramér-Rao at equality) |
 
----
+Two new experiments:
 
-## Core Results
-
-### Main Paper (Part 1)
-
-**Theorem 4.2 — Mismatch Minimisation (deterministic).** Under A1–A7, the gradient flow
-of `W_net` drives `Z(F_t, ψ*) → 0`.
-
-**Theorem 5.1 — Stochastic Convergence.** Under A1–A9, the frame SDE is ergodic with
-Gibbs invariant measure `π ∝ exp(−W_net/D)`; mismatch converges in probability.
-
-**Theorem 5.2 — Conditional Work Floor.** Under A1–A9,
-```
-λ_min = D · inf_C tr_{g_Z}(Hess_{g_Z} W_tot) > 0.
-```
-The system must continuously dissipate at least `λ_min` per unit time.
-
-**Theorem 5.4 — Diffusion from DeWitt–BW/KMS.** In the gravitational setting with
-DeWitt supermetric and local baryon acceleration `g_bar`,
-```
-D = ℏ g_bar / (2π c).
-```
-The de Sitter noise floor satisfies `D ≥ ℏ H₀ / (2π)`. Both results are
-mass-independent (Sewell 1982).
-
-**Theorem 6.1 — Geometric Control.** Under A1–A7,
-```
-Z(F_i, F_j) ≤ L · ΔW_net,    L = K/c.
-```
-
-**Theorem 7.5 — Asymptotic Self-Alignment.** Under A1–A9 + E(ε₀),
-```
-limsup_{T→∞} (1/T) ∫₀ᵀ W_obs(F_t) dt  ≤  2√(H_obs M_obs C(K,D)) · exp(−λ₊ ε₀/2).
-```
-The rate is explicit and computable; Corollary 7.7 tightens the prefactor to
-`2L√(λ_min · ΔW_net^diam)`.
-
-**Theorem 7.11 — Local Self-Alignment.** Same bound under *local* Lipschitz/coercivity
-only (A5–A6 not required globally). Radius `r = √(D/λ₊)`. Key for deep networks.
+- `experiments/eos_diagnostic.py` — Lemma 11.1 EoS barrier scan
+- `experiments/pac_bayes_comparison.py` — Theorem 14.1 PAC-Bayes comparison
 
 ---
 
-### Part 2 Extensions
-
-**Fluctuation theorems** (§7.1–7.2): Gallavotti–Cohen symmetry for `W_obs` and
-`W_net` fluctuations under the frame SDE.
-
-**Tower subadditivity** (§7.3, Cors. 7.9–7.17): For a tower
-`F_tower = F_n ∘ ··· ∘ F_1`,
-```
-W_obs(F_tower)  ≤  (∏ ‖J_{F_i*}‖) · Σᵢ W_obs(F_i)  +  O(ε₀).
-```
-
-**Explicit tower convergence rate** (§7.3, Thm. 7.18): Let `ρᵢ = λ₊⁽ⁱ⁾ε₀⁽ⁱ⁾/2` and
-`ρ_min = min_i ρᵢ` (bottleneck layer). Then
-```
-𝔼[W_obs(F_tower(t))]  ≤  n L₀ⁿ⁻¹ max_i Cᵢ · exp(−ρ_min t).
-```
-
-**Sharp lower bound on tower rate** (companion §7, Thm. `thm:tower_rate_lower`):
-The bottleneck is *exact*:
-```
-𝔼[W_obs(F_tower(t))]  ≥  (σ_min^tower)² C'_k · exp(−ρ_min t).
-```
-The rate `exp(−ρ_min t)` cannot be improved. `C'_k` is explicit.
-
-**Tower superadditivity and sandwich** (Thm. 7.19, Cor. 7.20):
-```
-(σ_min^tower)² Σᵢ W_obs(F_i) − O(ε₀)
-    ≤  W_obs(F_tower)
-    ≤  (∏ ‖J_{F_i*}‖) · Σᵢ W_obs(F_i),
-```
-where `σ_min^tower = σ_min(J_{F_n*} ··· J_{F_1*})` is the min singular value of the
-full tower Jacobian product (computable via one inverse power iteration). The sandwich
-collapses to equality for isometric layers.
-
-**Edge of Stability** (§8, Prop. 8.1): At `λ₊ ≈ 1/D`, the self-alignment rate becomes
-`exp(−ε₀/(2D²))`, detectable via the stability ratio `r_t = λ₊ D ≈ 1`.
-
----
-
-## Diagnostics and Proxy Hooks
-
-The function `compute_speculum_metrics(model, inputs, loss)` returns all computable
-quantities. Key fields:
-
-| Hook field | Theory | Proxy |
-|------------|--------|-------|
-| `w_obs` | `W_obs(F) = Z(F, O(F))` | KL of self-composition |
-| `wnet` | `W_net` | ℓ¹ parameter norm |
-| `lambda_min` | Work floor `λ_min` | `D · 𝔼[‖∇W_tot‖²]` |
-| `lambda_plus` | Sharpness `λ₊` | Power iteration on Hess `W_net` |
-| `eps0` | `ε₀(t)` | `\|lambda_min\| / lambda_plus` |
-| `L_est` | `L = K/c` | `Z / ΔW_net` |
-| `rho_i` | Per-layer rate `ρᵢ = λ₊⁽ⁱ⁾ε₀⁽ⁱ⁾/2` | `lambda_plus × eps0 / 2` |
-| `sigma_min_tower` | `σ_min^tower` | Inverse power iter. on composed JVP |
-| `tower_w_obs` | `W_obs^(n)(F)` | Stacked KL self-compositions |
-| `r_t` | Stability ratio `λ₊ D` | `lambda_plus × D` |
-
-Full implementation is in the main paper Appendix A and Part 2 Appendix B.
-
----
-
-## Open Problems (Companion §10–12)
-
-Three open problems are formally recorded with partial progress:
-
-**§10 — Discrete quasi-potential and EoS overshoot bound.** Does the escape rate of the
-Euler–Maruyama chain inherit the continuous `ε₀` exponent? Part (A) is established
-(pending literature verification of one step); Part (B) — connecting escape rate to
-overshoot `δ ≲ ε₀` — is the remaining gap.
-
-**§11 — Pointwise exponential convergence of `ε₀(t)`.** Does
-`ε₀(t) → ε₀*` exponentially in probability? An approach via the Fokker–Planck
-eigenvalue problem is outlined; the PDE step remains open.
-
-**§12 — The de Sitter noise floor and the 2π gap.** Does the Speculumology SDE, with
-noise floor `D = ℏg_bar/(2πc)`, reproduce Verlinde's MOND transition
-`g_dark = √(a₀ g_bar)` as an island replica phase transition at `r_MOND = √(πr_s r_H)`?
-The structural `2π` gap between the Speculumology diffusion-floor transition and the
-observed dynamical MOND transition is identified but unresolved.
-
----
-
-## Compiling from Source
-
-Each document is self-contained. Requires a standard LaTeX distribution (TeXLive or
-MiKTeX) with `amsmath`, `amsthm`, `natbib`, `hyperref`, `booktabs`, `enumitem`,
-`thmtools`, `mdframed`, and `geometry`.
+## Install
 
 ```bash
-# Three passes to settle cross-references
-pdflatex speculumology_v54_submit.tex
-pdflatex speculumology_v54_submit.tex
-pdflatex speculumology_v54_submit.tex
-
-# Repeat for each other document
-pdflatex speculumology_part2_v2.tex && pdflatex speculumology_part2_v2.tex && pdflatex speculumology_part2_v2.tex
-pdflatex speculumology_proofs_v53.tex && pdflatex speculumology_proofs_v53.tex && pdflatex speculumology_proofs_v53.tex
-pdflatex speculumology_reference_v2.tex && pdflatex speculumology_reference_v2.tex
+pip install -e .          # from repo root
+pip install -e ".[dev]"   # with pytest + numpy
 ```
 
-Expected output: 0 errors, 0 undefined references across all four documents.
+Requires Python ≥ 3.9 and PyTorch ≥ 2.0.
 
 ---
 
-## Document Map
+## Quick start
 
-```
-speculumology_v54_submit      ← Primary submission (Part 1)
-  │  cites companion for all complete proofs
-  │  cites Part 2 for extensions
-  │
-  ├── speculumology_part2_v2   ← Part 2 (extensions, towers, diagnostics)
-  │     └── proofs in companion §5–8
-  │
-  ├── speculumology_proofs_v53 ← Companion proof document
-  │     §1–2   Notation, basin geometry
-  │     §3–5   Deterministic, stochastic, geometric control proofs
-  │     §6     Self-alignment: complete 5-step proof + gravitational D
-  │     §7     Tower proofs: subadditivity, convergence rate (upper+lower),
-  │            superadditivity, two-sided sandwich
-  │     §8     New results: dynamic ε₀, metric compatibility, local Lipschitz
-  │     §9     Auxiliary lemmas
-  │     §10–12 Open problems
-  │
-  └── speculumology_reference_v2  ← 5-page reference sheet
-        Definitions, all theorems with assumption tags,
-        proxy hook table, ε₀ hierarchy, open problem list
+```python
+from speculumology import (
+    compute_speculum_metrics,
+    record_wnet_baseline,
+    add_sharpness_metrics,
+    pac_bayes_bound,
+    compute_alpha_0,
+    check_exponential_family,
+)
+
+# Once at initialisation
+baseline = record_wnet_baseline(model)
+
+# Every training step (after loss.backward())
+m = compute_speculum_metrics(model, inputs, loss,
+                             noise_D=lr/2, wnet_baseline=baseline)
+m = add_sharpness_metrics(m, model, inputs, learning_rate=lr)
+
+# Core diagnostics
+print(m["w_obs"])              # W_obs(F): observer mismatch
+print(m["lambda_min"])         # λ_min: work-floor proxy (Thm 5.2)
+print(m["L_est"])              # L = Z/ΔW_net: geometric-control ratio (Thm 6.1)
+print(m["eps0"])               # ε₀: curvature ratio (Thm 7.5)
+print(m["barrier_safe"])       # δ ≤ ε₀? True = attractor intact (Lem 11.1)
+print(m["pac_bayes_complexity"])  # KL(Q‖P) = ΔW_net/D (Thm 14.1)
+
+# PAC-Bayes dynamical bound (Theorem 14.1)
+bound = pac_bayes_bound(m, h_obs=1.0, m_obs=running_max_wobs)
+# Strictly tighter than static PAC-Bayes when ε₀ > 0
+
+# α₀ threshold for ε₀-Adam (Theorem 12.3)
+alpha_0 = compute_alpha_0(
+    rho_gap_0=m["lambda_min"] / (lr/2),   # Poincaré constant proxy
+    L_eps=m["lambda_plus"],                 # Weyl bound (conservative)
+    D_0=lr/2,
+)
+# Use α < alpha_0 in ε₀-Adam to guarantee exponential convergence
+
+# Cramér-Rao check (Theorem 14.2)
+cr = check_exponential_family(m)
+print(cr["is_exp_family"])     # True iff L ≈ 1 (exponential family)
+print(cr["cr_tight"])          # True iff Cramér-Rao holds at equality
 ```
 
 ---
 
-## Version History (abbreviated)
+## Repository structure
 
-| Version | Key additions |
-|---------|--------------|
-| v31–v45 | Core axioms, deterministic/stochastic convergence, work floor, geometric control |
-| v46–v52 | Self-alignment theorem (Thm 7.5), ε₀ calibration, experiments 1–7, Part 2 drafts |
-| v53 | Gravitational realisation (D = ℏg/2πc), tower subadditivity proofs, theorem audit |
-| **v54** | Solo authorship (Brighton A. Wallace); lower bound on tower convergence rate (sharp bottleneck); tighter c_lower via σ_min^tower; explicit C'_k; citation audit; conclusion updated |
+```
+speculumology/
+│
+├── speculumology/
+│   ├── __init__.py          public API, __version__ = "0.56.0"
+│   ├── metrics.py           all core hooks (430 lines)
+│   └── tower.py             tower sandwich + bottleneck rate
+│
+├── experiments/
+│   ├── xor_regime_a.py      Regime A reproduction (5 seeds)
+│   ├── tower_sandwich_demo.py  sandwich verification
+│   ├── eos_diagnostic.py    EoS barrier scan (Lemma 11.1) — NEW
+│   └── pac_bayes_comparison.py PAC-Bayes comparison (Theorem 14.1) — NEW
+│
+├── tests/
+│   └── test_metrics.py      38 unit tests (was 24)
+│
+├── pyproject.toml
+└── .gitignore
+```
 
 ---
 
-## License
+## All public API functions
 
-© 2026 Brighton A. Wallace. All rights reserved.  
-Preprint — not yet peer reviewed. Please cite as:
+**Core hooks:**
 
-> Wallace, B. A. (2026). *An Exploratory Axiomatic Framework for Representation Mismatch
-> and Bounded Non-Equilibrium Stability in Representation Systems* (v54).
-> Independent preprint, March 24, 2026.
+| Function | Returns | Reference |
+|---|---|---|
+| `record_wnet_baseline(model)` | `float` | baseline for ΔW_net |
+| `compute_speculum_metrics(model, inputs, loss, ...)` | `dict` | §2.3, Thm 5.2, 6.1, 7.5 |
+| `add_sharpness_metrics(metrics, model, inputs, lr, ...)` | `dict` | P2 §8, Lem 11.1 |
+| `power_iter_hmax(model, inputs, ...)` | `float` | λ_max(Hess W_net) |
+
+**New in v56:**
+
+| Function | Returns | Reference |
+|---|---|---|
+| `pac_bayes_bound(metrics, h_obs, m_obs)` | `float` | Thm 14.1 |
+| `compute_alpha_0(rho_gap_0, L_eps, D_0, ...)` | `float` | Thm 12.3 |
+| `check_exponential_family(metrics, tol)` | `dict` | Thm 14.2 |
+
+**Jacobian hooks:**
+
+| Function | Returns | Reference |
+|---|---|---|
+| `estimate_jacobian_norm(model, inputs, ...)` | `float` | σ_max(DF) |
+| `estimate_sigma_min(model, inputs, ...)` | `float` | σ_min(DF) |
+| `recursive_ntk(x1, x2, depth, ...)` | `Tensor` | Heuristic Phase-3 proxy |
+
+**Tower functions:**
+
+| Function | Returns | Reference |
+|---|---|---|
+| `transformer_tower_metrics(model, inputs, ...)` | `dict` | P2 Thm 7.18 |
+| `tower_sandwich(layers, inputs, wobs, ...)` | `dict` | Companion Cor 7.12 |
+| `bottleneck_rate(per_layer_rho)` | `dict` | Companion Thm 7.11 |
+
+---
+
+## Key fields returned by `compute_speculum_metrics`
+
+| Field | Theory | Proxy |
+|---|---|---|
+| `z` | Z(F, G) | loss value |
+| `wnet` | W_net | ℓ¹ param norm |
+| `lambda_min` | λ_min (work floor) | D · E[‖∇W‖²] |
+| `w_obs` | W_obs(F) | KL of self-composition |
+| `L_est` | L = K/c | Z / ΔW_net |
+| `pac_bayes_complexity` | KL(Q‖P) | ΔW_net / D |
+
+After `add_sharpness_metrics`:
+
+| Field | Theory | Proxy |
+|---|---|---|
+| `lambda_plus` | λ_max(Hess W_net) | power iteration |
+| `eps0` | ε₀ = \|λ_min\|/λ_plus | lambda_min/lambda_plus |
+| `delta_overshoot` | δ = ηλ₊ − 2 | direct formula |
+| `barrier_safe` | δ ≤ ε₀ (Lem 11.1) | boolean flag |
+| `stability_ratio` | r_t = λ₊D | lambda_plus × D |
+| `rho_bottleneck` | ρ = λ₊ε₀/2 | lambda_plus × eps0 / 2 |
+
+---
+
+## Running the tests
+
+```bash
+pytest tests/ -v
+```
+
+38 tests covering all public functions, including the four new v56 results.
+
+---
+
+## Citation
+
+Wallace, B. A. (2026). *An Exploratory Axiomatic Framework for Representation
+Mismatch and Bounded Non-Equilibrium Stability in Representation Systems* (v56).
+Independent preprint, March 24, 2026.

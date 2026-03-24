@@ -2,8 +2,8 @@
 speculumology/tower.py
 Tower and hierarchical-system metrics for the Speculumology framework.
 
-Reference: Wallace, B. A. (2026). Speculumology v54, Part 2 §7.3 and
-companion proof document §7 (Theorems 7.9, 7.11, 7.18–7.20).
+Reference: Wallace, B. A. (2026). Speculumology v56, Part 2 §7.3 and
+companion proof document §7 (Theorems 7.9, 7.10, 7.18–7.20).
 
 These functions implement the computable side of the tower subadditivity
 sandwich:

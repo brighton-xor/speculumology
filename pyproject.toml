@@ -4,8 +4,8 @@ build-backend = "setuptools.backends.legacy:build"
 
 [project]
 name            = "speculumology"
-version         = "0.54.0"
-description     = "PyTorch proxy hooks for the Speculumology framework (Wallace 2026 v54)"
+version         = "0.56.0"
+description     = "PyTorch proxy hooks for the Speculumology framework (Wallace 2026 v56)"
 readme          = "README.md"
 license         = { text = "All rights reserved" }
 authors         = [{ name = "Brighton A. Wallace" }]
@@ -16,5 +16,5 @@ dependencies    = ["torch>=2.0"]
 dev = ["pytest>=7", "numpy>=1.24"]
 
 [tool.setuptools.packages.find]
-where = ["."]
+where   = ["."]
 include = ["speculumology*"]
