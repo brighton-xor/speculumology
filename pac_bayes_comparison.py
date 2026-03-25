@@ -1,21 +1,22 @@
 """
 experiments/pac_bayes_comparison.py
-Demonstrates Theorem 14.1: Speculumology subsumes the PAC-Bayes bound.
+Speculumology gives a tighter generalisation bound than static PAC-Bayes.
 
-Under D = KL and g_Z = Fisher-Rao, the self-alignment bound becomes:
+The standard PAC-Bayes bound says the generalisation gap is controlled by
+KL(Q‖P) — the complexity of the posterior relative to the prior. That term
+appears here as pac_bayes_complexity = ΔW_net / D and is returned by
+compute_speculum_metrics at every step.
 
-    time-avg W_obs  ≤  2·√H_obs · M_obs · exp(KL(Q‖P)/2) · exp(-λ₊ε₀/2)
+What Speculumology adds: when ε₀ > 0 (any non-convex model, Regime B),
+the bound picks up an extra factor exp(-λ₊·ε₀/2) < 1 that tightens it
+beyond what static PAC-Bayes theory can see. The tighter the curvature
+ratio ε₀, the bigger the improvement.
 
-where KL(Q‖P) = ΔW_net / D = ``pac_bayes_complexity``.
-
-This experiment:
-1. Trains a model in Regime A (ε₀ = 0) and Regime B (ε₀ > 0).
-2. At convergence, computes the Speculumology bound and a reference
-   static PAC-Bayes complexity term.
-3. Shows that the Speculumology bound is strictly tighter than static
-   PAC-Bayes in Regime B (due to the exp(-λ₊ε₀/2) factor < 1).
-4. Verifies that the bound is not vacuous: the observed W_obs is
-   below the predicted bound in Regime A.
+This experiment trains the same model in Regime A and Regime B and prints:
+  - the observed self-consistency loss w_obs
+  - the static PAC-Bayes bound (no ε₀ information)
+  - the Speculumology bound (uses ε₀)
+  - the tightening factor and whether the bound is non-vacuous
 
 Usage:
     python experiments/pac_bayes_comparison.py

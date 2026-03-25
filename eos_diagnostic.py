@@ -1,26 +1,25 @@
 """
 experiments/eos_diagnostic.py
-Edge-of-stability diagnostic based on Lemma 11.1 (companion §11).
+Earlier-than-EoS learning rate warning via barrier_safe.
 
-Demonstrates the δ ≲ ε₀ thermodynamic barrier condition in practice:
-  - δ = η·λ₊ − 2   (EoS overshoot)
-  - ε₀ = |λ_min| / λ₊  (curvature ratio)
-  - barrier_safe = (δ ≤ ε₀)
+Standard edge-of-stability detection fires when η·λ_max > 2 (delta_overshoot > 0).
+This experiment demonstrates that barrier_safe gives an even earlier warning:
+it fires when delta_overshoot > ε₀ — before the nominal EoS threshold, because
+ε₀ sets the thermodynamic tolerance the attractor can absorb.
 
-Lemma 11.1 proves that the discrete quasi-potential barrier ΔW_eff > 0
-(escape from the local attractor suppressed) if and only if δ ≲ ε₀.
-When barrier_safe flips to False, the overshoot has eroded the barrier
-even below the nominal EoS threshold — a strictly tighter diagnostic
-than the plain δ > 0 check.
+In plain terms: your learning rate can cause the optimizer to escape the current
+attractor even when delta_overshoot is still small, if ε₀ is also small.
+barrier_safe = False is the condition to act on.
 
 Usage:
     python experiments/eos_diagnostic.py
 
-Expected output:
-    - barrier_safe = True throughout Regime A (logistic regression)
-    - barrier_safe flips to False when η is pushed past the barrier
-    - delta_overshoot < eps0 holds when barrier_safe = True (by definition)
-    - The barrier erosion precedes loss spikes in Regime B
+What to look for:
+    Regime A (logistic regression): barrier_safe stays True across all learning
+    rates up to the point where training diverges outright.
+
+    Regime B (MLP, epoch-by-epoch): barrier_safe flips to False before loss
+    spikes. Each False reading means reduce your learning rate.
 """
 from __future__ import annotations
 
